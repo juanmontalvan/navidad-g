@@ -196,13 +196,13 @@
       }
     }
 
-    /* Botón flotante de música en la pantalla de inicio */
+    /* Botón flotante de música (oculto hasta entrar a la carta secreta) */
     .home-audio-btn {
       position: fixed;
       bottom: 22px;
       right: 22px;
       z-index: 18;
-      display: flex;
+      display: none; /* Oculto al inicio */
       align-items: center;
       gap: 8px;
       padding: 10px 18px;
@@ -217,6 +217,10 @@
       cursor: pointer;
       box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
       transition: all 0.25s ease;
+    }
+
+    .home-audio-btn.visible {
+      display: flex;
     }
 
     .home-audio-btn:hover {
@@ -647,9 +651,9 @@
     </svg>
   </div>
 
-  <!-- Botón de música en la pantalla de inicio -->
+  <!-- Botón de música (oculto al inicio, aparece tras desbloquear la carta secreta) -->
   <button class="home-audio-btn" id="homeAudioBtn" onclick="toggleMusic()">
-    ▶ Reproducir música
+    ⏸ Pausar música
   </button>
 
   <!-- Modal Carta Principal -->
@@ -722,12 +726,10 @@
 
     // Animación de las flores y lluvia de "G" al presionar la carta
     function handleEnvelopeClick(event) {
-      // Reiniciar animación del ramo
       bouquet.classList.remove('bloom');
       void bouquet.offsetWidth;
       bouquet.classList.add('bloom');
 
-      // Generar letras "G" alrededor del sobre que se desvanecen
       const rect = document.getElementById('envelopeBtn').getBoundingClientRect();
       const centerX = rect.left + rect.width / 2;
       const centerY = rect.top + rect.height / 2;
@@ -755,7 +757,6 @@
         setTimeout(() => g.remove(), 2400);
       }
 
-      // Abrir la carta principal con un pequeño retraso para que disfrute la animación
       setTimeout(() => openLetter('mainModal'), 380);
     }
 
@@ -777,6 +778,9 @@
         errorMsg.textContent = '';
         music.volume = 0.6;
         music.play().then(updateAudioBtn).catch(() => {});
+
+        // Muestra el botón de pausar/reproducir recién al desbloquear la carta secreta
+        homeAudioBtn.classList.add('visible');
 
         closeLetter('lockModal');
         setTimeout(() => openLetter('secretModal'), 350);
