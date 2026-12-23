@@ -101,7 +101,7 @@
       50% { opacity: 1; transform: scale(1.08); }
     }
 
-    /* Canvas de nieve */
+    /* Canvas de nieve y fuegos artificiales */
     #snow {
       position: fixed;
       top: 0;
@@ -110,6 +110,16 @@
       height: 100%;
       pointer-events: none;
       z-index: 3;
+    }
+
+    #fireworks {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
     }
 
     /* Suelo nevado y silueta de pinos */
@@ -151,7 +161,6 @@
       animation: bouquetSway 5.5s ease-in-out infinite;
     }
 
-    /* Animación especial al presionar la carta */
     .bouquet-wrapper.bloom {
       animation: bouquetBloom 1.4s ease-out, bouquetSway 5.5s ease-in-out infinite 1.4s;
     }
@@ -183,17 +192,9 @@
     }
 
     @keyframes floatFade {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, -50%) scale(0.6) rotate(0deg);
-      }
-      40% {
-        opacity: 0.95;
-      }
-      100% {
-        opacity: 0;
-        transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.45) rotate(var(--rot));
-      }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
+      40% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.45) rotate(var(--rot)); }
     }
 
     /* Botón flotante de música (oculto hasta entrar a la carta secreta) */
@@ -202,7 +203,7 @@
       bottom: 22px;
       right: 22px;
       z-index: 18;
-      display: none; /* Oculto al inicio */
+      display: none;
       align-items: center;
       gap: 8px;
       padding: 10px 18px;
@@ -219,9 +220,7 @@
       transition: all 0.25s ease;
     }
 
-    .home-audio-btn.visible {
-      display: flex;
-    }
+    .home-audio-btn.visible { display: flex; }
 
     .home-audio-btn:hover {
       background: rgba(255, 224, 138, 0.18);
@@ -237,9 +236,7 @@
       margin-bottom: 165px;
     }
 
-    .envelope-container:hover {
-      transform: scale(1.06);
-    }
+    .envelope-container:hover { transform: scale(1.06); }
 
     .envelope {
       width: 190px;
@@ -340,9 +337,7 @@
       overflow-y: auto;
     }
 
-    .modal-overlay.active .letter-card {
-      transform: translateY(0);
-    }
+    .modal-overlay.active .letter-card { transform: translateY(0); }
 
     .letter-card.secret {
       background: linear-gradient(160deg, #211015 0%, #12090c 100%);
@@ -367,9 +362,7 @@
       text-align: center;
     }
 
-    .letter-card.secret h2 {
-      color: #ff8585;
-    }
+    .letter-card.secret h2 { color: #ff8585; }
 
     .letter-card.lock-box h2 {
       font-family: 'Cormorant Garamond', serif;
@@ -377,10 +370,7 @@
       font-size: 1.95rem;
     }
 
-    .letter-card p {
-      margin-bottom: 14px;
-      text-align: left;
-    }
+    .letter-card p { margin-bottom: 14px; text-align: left; }
 
     .lock-box p {
       text-align: center;
@@ -414,9 +404,7 @@
       margin-bottom: 12px;
     }
 
-    .password-input:focus {
-      border-color: #ffd166;
-    }
+    .password-input:focus { border-color: #ffd166; }
 
     .error-msg {
       color: #ff6b6b !important;
@@ -472,9 +460,7 @@
       color: #fff;
     }
 
-    .unlock-btn:hover {
-      filter: brightness(1.15);
-    }
+    .unlock-btn:hover { filter: brightness(1.15); }
 
     .actions { text-align: center; }
 
@@ -512,8 +498,9 @@
     <div class="light gold"></div>
   </div>
 
-  <!-- Nieve -->
+  <!-- Nieve y Fuegos Artificiales -->
   <canvas id="snow"></canvas>
+  <canvas id="fireworks"></canvas>
 
   <!-- Silueta de pinos navideños nevados -->
   <div class="trees">
@@ -687,7 +674,7 @@
   <!-- Modal Carta Secreta (Genesis) -->
   <div class="modal-overlay" id="secretModal">
     <div class="letter-card secret">
-      <button class="close-btn" onclick="closeLetter('secretModal')">&times;</button>
+      <button class="close-btn" onclick="closeSecretLetter()">&times;</button>
       <h2>Solo para tus ojos, Genesis...</h2>
       <p>Si lograste abrir esto, es porque todavía recuerdas esa canción que marcó algo tan bonito entre nosotros.</p>
       <p>No quise dejar estas palabras en una carta cualquiera, porque lo que siento por ti no es algo común. Sé que nuestras vidas tomaron rumbos distintos por ahora, pero siendo completamente honesto contigo: te sigo queriendo, te sigo apreciando con el mismo cariño de siempre y, aunque respete tu tiempo y tu espacio, una parte de mí te sigue esperando.</p>
@@ -701,6 +688,8 @@
     const music = document.getElementById('bgMusic');
     const homeAudioBtn = document.getElementById('homeAudioBtn');
     const bouquet = document.getElementById('bouquet');
+
+    let fireworksStarted = false;
 
     function updateAudioBtn() {
       homeAudioBtn.textContent = music.paused ? '▶ Reproducir música' : '⏸ Pausar música';
@@ -722,6 +711,16 @@
 
     function closeLetter(id) {
       document.getElementById(id).classList.remove('active');
+    }
+
+    // Al salir de la carta secreta, inician los fuegos artificiales navideños y de corazones
+    function closeSecretLetter() {
+      document.getElementById('secretModal').classList.remove('active');
+      if (!fireworksStarted) {
+        fireworksStarted = true;
+        launchFireworkBurst();
+        setInterval(launchFireworkBurst, 1500);
+      }
     }
 
     // Animación de las flores y lluvia de "G" al presionar la carta
@@ -779,7 +778,6 @@
         music.volume = 0.6;
         music.play().then(updateAudioBtn).catch(() => {});
 
-        // Muestra el botón de pausar/reproducir recién al desbloquear la carta secreta
         homeAudioBtn.classList.add('visible');
 
         closeLetter('lockModal');
@@ -789,15 +787,21 @@
       }
     }
 
-    // Nieve suave
+    /* ================= NIEVE SUAVE ================= */
     const canvas = document.getElementById('snow');
     const ctx = canvas.getContext('2d');
     let width = canvas.width = window.innerWidth;
     let height = canvas.height = window.innerHeight;
 
+    /* ================= FUEGOS ARTIFICIALES (COPOS Y CORAZONES) ================= */
+    const fwCanvas = document.getElementById('fireworks');
+    const fwCtx = fwCanvas.getContext('2d');
+    let fwWidth = fwCanvas.width = window.innerWidth;
+    let fwHeight = fwCanvas.height = window.innerHeight;
+
     window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      width = canvas.width = fwWidth = fwCanvas.width = window.innerWidth;
+      height = canvas.height = fwHeight = fwCanvas.height = window.innerHeight;
     });
 
     const flakes = Array.from({ length: 120 }, () => ({
@@ -817,24 +821,108 @@
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       }
       ctx.fill();
-      updateSnow();
-      requestAnimationFrame(drawSnow);
-    }
-
-    function updateSnow() {
       for (const f of flakes) {
         f.y += f.d;
         f.x += f.drift;
-        if (f.y > height) {
-          f.y = -5;
-          f.x = Math.random() * width;
-        }
+        if (f.y > height) { f.y = -5; f.x = Math.random() * width; }
         if (f.x > width) f.x = 0;
         if (f.x < 0) f.x = width;
       }
+      requestAnimationFrame(drawSnow);
     }
 
     drawSnow();
+
+    // Partículas de fuegos artificiales
+    const fwParticles = [];
+    const colors = ['#ff4d6d', '#ffd166', '#ff85a1', '#72efdd', '#c77dff', '#7ae582', '#ffffff', '#ff9f1c'];
+
+    function drawHeart(c, x, y, size) {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.bezierCurveTo(x - size / 2, y - size / 2, x - size, y + size / 3, x, y + size);
+      c.bezierCurveTo(x + size, y + size / 3, x + size / 2, y - size / 2, x, y);
+      c.fill();
+    }
+
+    function drawSnowflake(c, x, y, size) {
+      c.save();
+      c.translate(x, y);
+      c.strokeStyle = c.fillStyle;
+      c.lineWidth = Math.max(1.2, size * 0.22);
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        c.moveTo(0, 0);
+        c.lineTo(0, -size);
+        c.moveTo(0, -size * 0.6);
+        c.lineTo(-size * 0.3, -size * 0.85);
+        c.moveTo(0, -size * 0.6);
+        c.lineTo(size * 0.3, -size * 0.85);
+        c.rotate(Math.PI / 3);
+      }
+      c.stroke();
+      c.restore();
+    }
+
+    function launchFireworkBurst() {
+      const cx = fwWidth * (0.15 + Math.random() * 0.7);
+      const cy = fwHeight * (0.15 + Math.random() * 0.42);
+      const count = 26;
+      const shape = Math.random() > 0.45 ? 'heart' : 'snowflake';
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        const speed = 1.6 + Math.random() * 2.8;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+
+        fwParticles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: shape === 'heart' ? 7 + Math.random() * 6 : 6 + Math.random() * 5,
+          color: color,
+          alpha: 1,
+          decay: 0.011 + Math.random() * 0.008,
+          shape: shape
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwWidth, fwHeight);
+
+      for (let i = fwParticles.length - 1; i >= 0; i--) {
+        const p = fwParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.025; // gravedad muy suave
+        p.vx *= 0.985;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          fwParticles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.shadowColor = p.color;
+        fwCtx.shadowBlur = 10;
+
+        if (p.shape === 'heart') {
+          drawHeart(fwCtx, p.x, p.y, p.size);
+        } else {
+          drawSnowflake(fwCtx, p.x, p.y, p.size);
+        }
+        fwCtx.restore();
+      }
+
+      requestAnimationFrame(animateFireworks);
+    }
+
+    animateFireworks();
   </script>
 </body>
 </html>
